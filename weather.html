@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Advisory & Agricultural Forecast - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: #064e3b;" data-i18n="weather_title">🌦️ Agricultural Weather Intelligence</h1>
+            <p style="color: #64748b; font-size: 1rem;" data-i18n="weather_sub">
+                Hyper-local weather metrics with tailored agronomic advisory for spraying, disease risks, and irrigation.
+            </p>
+        </div>
+
+        <!-- District Selector -->
+        <div>
+            <select id="weather-district-select" class="form-control" style="font-weight: 600;">
+                <option value="12.9716,77.5946,Bengaluru Rural (Devanahalli)">📍 Bengaluru Rural (Devanahalli)</option>
+                <option value="13.1367,78.1292,Kolar APMC Mandi Zone">📍 Kolar APMC Mandi Zone</option>
+                <option value="16.2120,77.3439,Raichur Paddy Belt">📍 Raichur Paddy Belt</option>
+                <option value="13.0033,76.1004,Hassan Potato Zone">📍 Hassan Potato Zone</option>
+                <option value="19.9975,73.7898,Nashik / Pimpalgaon (MH)">📍 Nashik Onion & Tomato Zone (MH)</option>
+                <option value="31.6340,74.8723,Amritsar Grain Belt (PB)">📍 Amritsar Grain Belt (PB)</option>
+                <option value="16.3067,80.4365,Guntur Chilli Yard (AP)">📍 Guntur Chilli Yard (AP)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Live Weather Overview Metrics -->
+    <div class="content-card" style="background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: white; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <span class="badge-pill" style="background: rgba(255,255,255,0.2); color: white; border: none; margin-bottom: 0.5rem;" id="weather-loc-label">
+                    Bengaluru Rural, Karnataka
+                </span>
+                <div style="font-size: 3.8rem; font-weight: 800; line-height: 1;" id="weather-temp-val">27.5°C</div>
+                <div style="font-size: 1.1rem; color: #a7f3d0; margin-top: 6px;">Partly Cloudy • Gentle Breeze</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 1.25rem 1.75rem; border-radius: 16px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 1.6rem;">💧</div>
+                    <div style="font-size: 0.8rem; color: #d1fae5;">Humidity</div>
+                    <div style="font-size: 1.3rem; font-weight: 800;" id="weather-hum-val">68%</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.6rem;">🌧️</div>
+                    <div style="font-size: 0.8rem; color: #d1fae5;">Precipitation</div>
+                    <div style="font-size: 1.3rem; font-weight: 800;" id="weather-rain-val">0.0 mm</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.6rem;">💨</div>
+                    <div style="font-size: 0.8rem; color: #d1fae5;">Wind Speed</div>
+                    <div style="font-size: 1.3rem; font-weight: 800;" id="weather-wind-val">12 km/h</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7-Day Agricultural Forecast -->
+    <div class="content-card" style="margin-bottom: 2rem;">
+        <div class="card-header-flex">
+            <h3 data-i18n="weather_forecast_7day">📅 7-Day Agricultural Forecast</h3>
+        </div>
+        <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;" id="forecast-grid">
+            <!-- Dynamic 7-day cards injected via weather.js -->
+        </div>
+    </div>
+
+    <!-- Agricultural Actionable Advisory -->
+    <div class="content-card">
+        <div class="card-header-flex">
+            <h3 data-i18n="weather_advisory_title">🌾 Actionable Agricultural Guidance Based on Weather</h3>
+        </div>
+        <div id="weather-advisories-list">
+            <!-- Dynamic Advisories injected via weather.js -->
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+{% endblock %}

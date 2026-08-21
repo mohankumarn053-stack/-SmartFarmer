@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Crops & Seeds Management - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+    
+    <!-- Page Header Banner -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: #064e3b;" data-i18n="crop_catalog_title">🌱 Comprehensive Crop & Seed Guide</h1>
+            <p style="color: #64748b; font-size: 1rem;" data-i18n="crop_catalog_sub">
+                Sowing periods, seed rates, irrigation intervals, fertilizer NPK split timings, and harvest indicators.
+            </p>
+        </div>
+        <div>
+            <button class="btn btn-primary btn-lg" onclick="openAddCropModal()" data-i18n="btn_add_crop">
+                + Add Planted Crop
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Crops Tracker Section -->
+    <div class="content-card" style="margin-bottom: 2.5rem;">
+        <div class="card-header-flex">
+            <h3 data-i18n="my_crops_title">📋 My Planted Crops & Field Reminders</h3>
+            <span class="badge-pill">{{ my_crops|length }} Crops Monitored</span>
+        </div>
+
+        {% if my_crops %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Crop Name</th>
+                        <th>Variety</th>
+                        <th>Sowing Date</th>
+                        <th>Allocated Land</th>
+                        <th>Growth Stage</th>
+                        <th>Next Fertilizer Dose</th>
+                        <th>Harvest Forecast</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in my_crops %}
+                    <tr>
+                        <td><strong style="color: #064e3b;">{{ c.crop_name }}</strong></td>
+                        <td>{{ c.variety or 'Standard Hybrid' }}</td>
+                        <td>{{ c.sowing_date }}</td>
+                        <td>{{ c.land_allocated }} Acres</td>
+                        <td><span class="badge-pill" style="background:#ecfdf5; color:#059669; font-size:0.75rem;">{{ c.stage }}</span></td>
+                        <td><span style="color:#d97706; font-weight:700;">📅 {{ c.fertilizer_next_date or 'In 5 days' }}</span></td>
+                        <td><span style="color:#0284c7; font-weight:700;">🌾 {{ c.expected_harvest_date }}</span></td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" style="padding: 4px 8px; color: #dc2626;" onclick="deleteCrop({{ c.id }})">
+                                🗑️ Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; color: #64748b;">
+            <p>You haven't logged any active crops yet.</p>
+            <button class="btn btn-primary btn-sm" onclick="openAddCropModal()" style="margin-top: 0.5rem;">+ Log Your First Crop</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Crop Catalog Filter & Search Row -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <!-- Category Filter Tabs -->
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="crop-category-tabs">
+            <button class="chip-btn active" style="background:#047857; color:white; border-color:#047857;" onclick="filterCropsByCategory('All', this)">All Crops</button>
+            <button class="chip-btn" onclick="filterCropsByCategory('Vegetables', this)">🍅 Vegetables</button>
+            <button class="chip-btn" onclick="filterCropsByCategory('Cereals', this)">🌾 Cereals</button>
+            <button class="chip-btn" onclick="filterCropsByCategory('Cash Crops', this)">☁️ Cash Crops</button>
+            <button class="chip-btn" onclick="filterCropsByCategory('Oilseeds', this)">🥜 Oilseeds</button>
+            <button class="chip-btn" onclick="filterCropsByCategory('Millets', this)">🌾 Millets</button>
+        </div>
+
+        <!-- Search Input -->
+        <div style="min-width: 250px;">
+            <input type="text" id="crop-search-input" class="form-control" placeholder="🔍 Search crop by name..." oninput="searchCrops(this.value)">
+        </div>
+    </div>
+
+    <!-- Crop Guide Cards Grid -->
+    <div class="features-grid" id="crop-guides-grid">
+        {% for crop in crop_list %}
+        <div class="feature-card crop-card" data-category="{{ crop.category }}" data-name="{{ crop.name_en|lower }} {{ crop.name_kn|lower }} {{ crop.name_hi|lower }}">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 2.2rem;">{{ crop.icon_emoji }}</span>
+                        <div>
+                            <h3 style="font-size: 1.3rem; color: #064e3b; margin-bottom: 0px;">{{ crop.name_en }}</h3>
+                            <div style="font-size: 0.82rem; color: #64748b;">{{ crop.name_kn }} • {{ crop.name_hi }}</div>
+                        </div>
+                    </div>
+                    <span class="badge-pill" style="font-size: 0.75rem;">{{ crop.category }}</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; margin-bottom: 1.25rem;">
+                    <div><strong>🗓️ Season:</strong> {{ crop.season }} ({{ crop.duration_days }} Days)</div>
+                    <div><strong>🌱 Seed Rate:</strong> {{ crop.seed_rate }}</div>
+                    <div><strong>📅 Sowing Window:</strong> {{ crop.sowing_period }}</div>
+                    <div><strong>🏞️ Soil & Climate:</strong> {{ crop.soil_types }}</div>
+                    <div><strong>💧 Irrigation:</strong> {{ crop.water_schedule }}</div>
+                    <div><strong>🧪 Fertilizer (NPK):</strong> {{ crop.fertilizer_guidance }}</div>
+                    <div><strong>🌾 Harvest Signs:</strong> {{ crop.harvest_signs }}</div>
+                    <div><strong>💰 Expected Yield:</strong> <span style="color: #047857; font-weight: 700;">{{ crop.expected_yield }}</span></div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="quickAddCrop('{{ crop.name_en }}')">
+                + Track This Crop on My Farm
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- Modal: Add Planted Crop -->
+<div id="add-crop-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+    <div class="content-card" style="width: 100%; max-width: 500px; padding: 2rem; position: relative;">
+        <button style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 1.4rem; cursor: pointer;" onclick="closeAddCropModal()">&times;</button>
+        
+        <h3 style="font-size: 1.3rem; font-weight: 800; color: #064e3b; margin-bottom: 1.25rem;">🌱 Log New Planted Crop</h3>
+
+        <form id="add-crop-form">
+            <div class="form-group">
+                <label class="form-label">Crop Name *</label>
+                <select id="modal-crop-name" class="form-control" required>
+                    {% for c in crop_list %}
+                    <option value="{{ c.name_en }}">{{ c.name_en }} ({{ c.name_kn }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Variety / Seed Name</label>
+                <input type="text" id="modal-variety" class="form-control" placeholder="e.g. Arka Rakshak / Sona Masoori">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Sowing / Planting Date *</label>
+                    <input type="date" id="modal-sowing-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Land Area (Acres)</label>
+                    <input type="number" step="0.1" id="modal-land" class="form-control" value="1.0" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Current Growth Stage</label>
+                <select id="modal-stage" class="form-control">
+                    <option value="Sowing / Germination">Sowing / Germination (0 - 15 days)</option>
+                    <option value="Vegetative Stage" selected>Vegetative Stage (15 - 45 days)</option>
+                    <option value="Flowering / Tillering">Flowering / Tillering (45 - 75 days)</option>
+                    <option value="Fruiting / Grain Filling">Fruiting / Grain Filling (75 - 100 days)</option>
+                    <option value="Maturity / Ready for Harvest">Maturity / Ready for Harvest</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Farm Notes & Reminders</label>
+                <textarea id="modal-notes" class="form-control" rows="2" placeholder="e.g. Applied farmyard manure; scheduled drip on alternate days."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+                🌾 Save & Start Tracking Crop
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openAddCropModal(cropName = '') {
+    const modal = document.getElementById('add-crop-modal');
+    const sowingDate = document.getElementById('modal-sowing-date');
+    if (sowingDate && !sowingDate.value) {
+        sowingDate.value = new Date().toISOString().split('T')[0];
+    }
+    if (cropName) {
+        document.getElementById('modal-crop-name').value = cropName;
+    }
+    modal.style.display = 'flex';
+}
+
+function closeAddCropModal() {
+    document.getElementById('add-crop-modal').style.display = 'none';
+}
+
+function quickAddCrop(cropName) {
+    openAddCropModal(cropName);
+}
+
+document.getElementById('add-crop-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cropName = document.getElementById('modal-crop-name').value;
+    const variety = document.getElementById('modal-variety').value.trim();
+    const sowingDate = document.getElementById('modal-sowing-date').value;
+    const land = document.getElementById('modal-land').value;
+    const stage = document.getElementById('modal-stage').value;
+    const notes = document.getElementById('modal-notes').value.trim();
+
+    try {
+        const res = await fetch('/api/farmer/crops/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                crop_name: cropName,
+                variety: variety,
+                sowing_date: sowingDate,
+                land_allocated: land,
+                stage: stage,
+                notes: notes
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            closeAddCropModal();
+            setTimeout(() => window.location.reload(), 500);
+        }
+    } catch (err) {
+        showToast('Failed to add crop.', 'error');
+    }
+});
+
+async function deleteCrop(id) {
+    if (!confirm('Remove this crop from your active tracker?')) return;
+    try {
+        const res = await fetch(`/api/farmer/crops/delete/${id}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        }
+    } catch (e) {
+        showToast('Error removing crop.', 'error');
+    }
+}
+
+function filterCropsByCategory(cat, btn) {
+    document.querySelectorAll('#crop-category-tabs .chip-btn').forEach(b => {
+        b.style.background = '#f8fafc';
+        b.style.color = '#0f172a';
+        b.style.borderColor = '#cbd5e1';
+    });
+    btn.style.background = '#047857';
+    btn.style.color = 'white';
+    btn.style.borderColor = '#047857';
+
+    document.querySelectorAll('.crop-card').forEach(card => {
+        if (cat === 'All' || card.getAttribute('data-category').toLowerCase().includes(cat.toLowerCase())) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function searchCrops(val) {
+    const q = val.toLowerCase().trim();
+    document.querySelectorAll('.crop-card').forEach(card => {
+        const name = card.getAttribute('data-name') || '';
+        if (!q || name.includes(q)) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

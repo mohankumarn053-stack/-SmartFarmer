@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Management Portal - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem; max-width: 1080px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: #064e3b;">👑 Admin Agriculture Management Portal</h1>
+            <p style="color: #64748b; font-size: 1rem;">
+                Broadcast emergency alerts to farmers and update APMC mandi market commodity prices.
+            </p>
+        </div>
+        <span class="badge-pill" style="background:#047857; color:white; border:none; padding:8px 16px;">Admin Mode</span>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <!-- Left: Forms to Add Rates & Alerts -->
+        <div>
+            <!-- Form 1: Add/Update Mandi Price -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3>💰 Update APMC Mandi Commodity Price</h3>
+                </div>
+
+                <form id="admin-market-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Crop Name</label>
+                            <input type="text" id="adm-crop" class="form-control" placeholder="e.g. Tomato / Paddy" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Market Name</label>
+                            <input type="text" id="adm-market" class="form-control" placeholder="e.g. Yeshwanthpur APMC" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">State</label>
+                            <input type="text" id="adm-state" class="form-control" value="Karnataka" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">District</label>
+                            <input type="text" id="adm-district" class="form-control" value="Bengaluru Urban" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Modal Price (₹/Qtl)</label>
+                            <input type="number" id="adm-modal-price" class="form-control" value="2200" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price Trend</label>
+                            <select id="adm-trend" class="form-control">
+                                <option value="up">▲ Upward (Rising)</option>
+                                <option value="down">▼ Downward (Falling)</option>
+                                <option value="stable">● Stable</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Distance (km)</label>
+                            <input type="number" id="adm-distance" class="form-control" value="25.0">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                        💾 Save Mandi Price
+                    </button>
+                </form>
+            </div>
+
+            <!-- Form 2: Broadcast Emergency Alert -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3>🚨 Broadcast Farm Alert & Weather Warning</h3>
+                </div>
+
+                <form id="admin-alert-form">
+                    <div class="form-group">
+                        <label class="form-label">Alert Title (English)</label>
+                        <input type="text" id="adm-alert-title-en" class="form-control" placeholder="e.g. Heavy Rain & Drainage Warning" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Title (Kannada)</label>
+                            <input type="text" id="adm-alert-title-kn" class="form-control" placeholder="ಉದಾ: ಭಾರಿ ಮಳೆ ಎಚ್ಚರಿಕೆ">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Severity Level</label>
+                            <select id="adm-alert-severity" class="form-control">
+                                <option value="High">High (Red Banner)</option>
+                                <option value="Urgent">Urgent (Pest Alert)</option>
+                                <option value="Advisory">Advisory (Yellow Banner)</option>
+                                <option value="Info">Info (Green Banner)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Detailed Advisory Message</label>
+                        <textarea id="adm-alert-msg" class="form-control" rows="3" placeholder="Enter clear actionable instructions for farmers..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent" style="width: 100%;">
+                        📢 Broadcast Alert to All Farmers
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Recent Database Entries -->
+        <div>
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3>📊 Active Mandi Listings</h3>
+                    <span class="badge-pill">{{ market_rates|length }} Mandis</span>
+                </div>
+
+                <div style="max-height: 480px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Mandi</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market_rates[:8] %}
+                            <tr>
+                                <td><strong>{{ m.crop_name }}</strong></td>
+                                <td style="font-size: 0.82rem;">{{ m.market_name }}</td>
+                                <td class="price-tag">₹{{ m.modal_price }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('admin-market-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const crop = document.getElementById('adm-crop').value.trim();
+    const market = document.getElementById('adm-market').value.trim();
+    const state = document.getElementById('adm-state').value.trim();
+    const district = document.getElementById('adm-district').value.trim();
+    const modalPrice = document.getElementById('adm-modal-price').value;
+    const trend = document.getElementById('adm-trend').value;
+    const distance = document.getElementById('adm-distance').value;
+
+    try {
+        const res = await fetch('/api/admin/market/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                crop_name: crop,
+                market_name: market,
+                state: state,
+                district: district,
+                modal_price: modalPrice,
+                trend: trend,
+                distance_km: distance
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        }
+    } catch (err) {
+        showToast('Error adding market price.', 'error');
+    }
+});
+
+document.getElementById('admin-alert-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const titleEn = document.getElementById('adm-alert-title-en').value.trim();
+    const titleKn = document.getElementById('adm-alert-title-kn').value.trim();
+    const severity = document.getElementById('adm-alert-severity').value;
+    const msg = document.getElementById('adm-alert-msg').value.trim();
+
+    try {
+        const res = await fetch('/api/admin/alert/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title_en: titleEn,
+                title_kn: titleKn || titleEn,
+                title_hi: titleEn,
+                severity: severity,
+                message_en: msg,
+                message_kn: msg,
+                message_hi: msg,
+                alert_type: 'Urgent Alert'
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        }
+    } catch (err) {
+        showToast('Error broadcasting alert.', 'error');
+    }
+});
+</script>
+{% endblock %}

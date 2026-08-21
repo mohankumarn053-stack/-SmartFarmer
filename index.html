@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}SmartFarmer - Modern AI Farming & APMC Intelligence{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <div class="hero-badges">
+                    <span class="badge-pill" data-i18n="badge_ai_powered">🌾 AI-Powered Agronomy</span>
+                    <span class="badge-pill" data-i18n="badge_multilingual">🗣️ English / ಕನ್ನಡ / हिंदी</span>
+                    <span class="badge-pill" data-i18n="badge_apmc">💰 Live APMC Mandis</span>
+                </div>
+                <h1 data-i18n="hero_title">Empowering Farmers with <span class="gradient-text">Smart AI & Data</span></h1>
+                <p class="subtitle" data-i18n="hero_subtitle">
+                    Real-time weather advisories, leaf disease detection, live APMC mandi prices, and soil crop recommendations tailored for your farm.
+                </p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg" data-i18n="btn_get_started">
+                        🚀 Enter Farmer Dashboard
+                    </a>
+                    <a href="{{ url_for('crops') }}" class="btn btn-outline btn-lg" data-i18n="btn_explore_features">
+                        🌱 Explore Crop Guides
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Live Preview Card -->
+            <div class="hero-card-preview">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+                    <span style="font-weight: 700; color: #064e3b; font-size: 0.95rem;">🌾 Farm Status Snapshot</span>
+                    <span class="badge-pill" style="background:#ecfdf5; color:#059669; border-color:#a7f3d0;">Live Active</span>
+                </div>
+                
+                <!-- Weather Row -->
+                <div style="background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 0.8rem; color: #64748b;">Farm Weather</div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: #0f172a;" id="weather-temp-val">27°C • Clear Sky</div>
+                    </div>
+                    <div style="font-size: 1.8rem;">☀️</div>
+                </div>
+
+                <!-- Market Price Highlight -->
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: #166534; font-weight: 600;">
+                        <span>Tomato (Kolar APMC)</span>
+                        <span class="trend-up">▲ ₹2,400 / Qtl</span>
+                    </div>
+                    <div style="font-size: 0.76rem; color: #15803d; margin-top: 4px;">Best price window: Next 3 days</div>
+                </div>
+
+                <!-- AI Disease Scanner Mini-Trigger -->
+                <div style="background: #eff6ff; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 0.85rem; font-weight: 700; color: #1e40af;">AI Leaf Disease Scanner</div>
+                        <div style="font-size: 0.78rem; color: #3b82f6;">Instant diagnostic & chemical remedy</div>
+                    </div>
+                    <a href="{{ url_for('disease') }}" class="btn btn-primary btn-sm">Scan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Features Grid -->
+<section style="padding: 3.5rem 0; background: white;">
+    <div class="container">
+        <div style="text-align: center; max-width: 700px; margin: 0 auto 2.5rem;">
+            <span class="badge-pill">Everything in One Agricultural Hub</span>
+            <h2 style="font-size: 2.2rem; font-weight: 800; color: #064e3b; margin-top: 0.5rem;">Smart Modules for Modern Agriculture</h2>
+            <p style="color: #64748b; font-size: 1rem; margin-top: 0.5rem;">
+                Built to solve real field challenges with data intelligence, local language access, and government scheme integration.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <!-- 1. Crops & Seeds -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper green">🌱</div>
+                    <h3 data-i18n="nav_crops">Crops & Seeds Database</h3>
+                    <p data-i18n="crop_catalog_sub">Comprehensive cultivation guides, sowing calendars, seed rates, irrigation intervals, and NPK fertilizer split schedules.</p>
+                </div>
+                <a href="{{ url_for('crops') }}" class="btn btn-outline btn-sm">Explore Crops ➔</a>
+            </div>
+
+            <!-- 2. Disease AI -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper red">🦠</div>
+                    <h3 data-i18n="nav_disease">AI Disease Diagnosis</h3>
+                    <p data-i18n="disease_sub">Upload a leaf photo to diagnose plant infections with organic biopesticides and precise chemical dosage treatments.</p>
+                </div>
+                <a href="{{ url_for('disease') }}" class="btn btn-outline btn-sm">Scan Crop Leaf ➔</a>
+            </div>
+
+            <!-- 3. Market Rates -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper amber">💰</div>
+                    <h3 data-i18n="nav_market">APMC Mandi Rates</h3>
+                    <p data-i18n="market_sub">Live APMC market prices across districts and an intelligent calculator to identify the market yielding the highest net profit.</p>
+                </div>
+                <a href="{{ url_for('market') }}" class="btn btn-outline btn-sm">Compare Mandis ➔</a>
+            </div>
+
+            <!-- 4. Weather Advisory -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper blue">🌦️</div>
+                    <h3 data-i18n="nav_weather">Weather Advisory</h3>
+                    <p data-i18n="weather_sub">Real-time local forecasts with actionable farming advisories for pesticide spraying, frost alerts, and irrigation timing.</p>
+                </div>
+                <a href="{{ url_for('weather') }}" class="btn btn-outline btn-sm">Check Forecast ➔</a>
+            </div>
+
+            <!-- 5. Crop Recommendation -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper purple">🌾</div>
+                    <h3 data-i18n="nav_recommendation">Soil Crop Advisor</h3>
+                    <p data-i18n="rec_sub">Enter your soil NPK, pH, and climate parameters to discover top recommended crops with yield & profit estimations.</p>
+                </div>
+                <a href="{{ url_for('crop_recommendation') }}" class="btn btn-outline btn-sm">Get Recommendation ➔</a>
+            </div>
+
+            <!-- 6. Government Schemes -->
+            <div class="feature-card">
+                <div>
+                    <div class="feature-icon-wrapper green">📰</div>
+                    <h3 data-i18n="nav_updates">Govt Schemes & News</h3>
+                    <p data-i18n="updates_sub">Direct application links and checklists for PM-KISAN, PMFBY crop insurance, KCC loans, and solar water pump subsidies.</p>
+                </div>
+                <a href="{{ url_for('updates') }}" class="btn btn-outline btn-sm">View Schemes ➔</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section style="background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: white; padding: 3.5rem 0; text-align: center;">
+    <div class="container">
+        <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.75rem;">Ready to modernize your farm?</h2>
+        <p style="font-size: 1.1rem; color: #a7f3d0; margin-bottom: 2rem; max-width: 650px; margin-left: auto; margin-right: auto;">
+            Log in with your phone number to track your active crops, get personalized irrigation reminders, and find the best mandi prices.
+        </p>
+        <a href="{{ url_for('login') }}" class="btn btn-accent btn-lg">
+            🌾 Get Started Now - Free for Farmers
+        </a>
+    </div>
+</section>
+{% endblock %}

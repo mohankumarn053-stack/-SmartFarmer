@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Login & Registration - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.25rem; max-width: 520px;">
+    <div class="content-card" style="padding: 2.25rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.06);">
+        
+        <!-- Tab Switcher (Login / Register) -->
+        <div style="display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 1.75rem;">
+            <button id="tab-btn-login" class="btn btn-sm" style="flex: 1; background: white; border-radius: 8px; font-weight: 700; color: #047857; box-shadow: 0 2px 4px rgba(0,0,0,0.05);" onclick="switchAuthTab('login')">
+                📱 Phone OTP Login
+            </button>
+            <button id="tab-btn-register" class="btn btn-sm" style="flex: 1; background: transparent; border: none; font-weight: 600; color: #64748b;" onclick="switchAuthTab('register')">
+                👤 New Registration
+            </button>
+        </div>
+
+        <!-- 1. OTP Login Form -->
+        <div id="login-section">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🚜</div>
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: #064e3b;">Farmer Login</h2>
+                <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">Enter your 10-digit mobile number to receive an instant OTP</p>
+            </div>
+
+            <form id="otp-phone-form">
+                <div class="form-group">
+                    <label class="form-label">Mobile Number</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="tel" id="login-phone" class="form-control" placeholder="e.g. 9876543210" value="9876543210" required maxlength="10" pattern="[0-9]{10}">
+                        <button type="button" id="btn-send-otp" class="btn btn-primary btn-sm" style="white-space: nowrap;">
+                            Send OTP
+                        </button>
+                    </div>
+                </div>
+
+                <div id="otp-input-group" class="form-group" style="display: none;">
+                    <label class="form-label">Enter 6-Digit OTP</label>
+                    <input type="text" id="login-otp" class="form-control" placeholder="Enter 6-digit code (or use 123456)" maxlength="6">
+                    <div id="demo-otp-banner" style="margin-top: 8px; font-size: 0.8rem; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 10px; border-radius: 6px; color: #065f46; display: flex; justify-content: space-between; align-items: center;">
+                        <span>🔑 Auto-Generated OTP: <strong id="demo-otp-code">123456</strong></span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 0.75rem;" onclick="copyDemoOtp()">Auto-Fill</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-verify-login" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem; display: none;">
+                    ✅ Verify & Enter Dashboard
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. Farmer Registration Form -->
+        <div id="register-section" style="display: none;">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: #064e3b;">Farmer Registration</h2>
+                <p style="font-size: 0.88rem; color: #64748b;">Set up your farm profile for personalized recommendations</p>
+            </div>
+
+            <form id="register-farmer-form">
+                <div class="form-group">
+                    <label class="form-label">Farmer Full Name *</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ramesh Kumar" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" id="reg-phone" class="form-control" placeholder="10-digit mobile number" required maxlength="10">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">State</label>
+                        <select id="reg-state" class="form-control">
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">District / Taluk</label>
+                        <input type="text" id="reg-district" class="form-control" placeholder="e.g. Bengaluru Rural / Devanahalli" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Land Size (Acres)</label>
+                        <input type="number" step="0.5" id="reg-land" class="form-control" value="3.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Soil Type</label>
+                        <select id="reg-soil" class="form-control">
+                            <option value="Red Loam">Red Loam</option>
+                            <option value="Black Cotton Soil">Black Cotton Soil</option>
+                            <option value="Alluvial Soil">Alluvial Soil</option>
+                            <option value="Sandy Loam">Sandy Loam</option>
+                            <option value="Clayey Loam">Clayey Loam</option>
+                            <option value="Laterite Soil">Laterite Soil</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Primary Irrigation System</label>
+                    <select id="reg-irrigation" class="form-control">
+                        <option value="Drip Irrigation">Drip Irrigation</option>
+                        <option value="Sprinkler Irrigation">Sprinkler Irrigation</option>
+                        <option value="Borewell / Tube Well">Borewell / Tube Well</option>
+                        <option value="Canal Irrigation">Canal Irrigation</option>
+                        <option value="Rainfed (No Irrigation)">Rainfed (No Irrigation)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
+                    🌾 Complete Registration
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchAuthTab(tab) {
+    const loginSection = document.getElementById('login-section');
+    const regSection = document.getElementById('register-section');
+    const tabLogin = document.getElementById('tab-btn-login');
+    const tabReg = document.getElementById('tab-btn-register');
+
+    if (tab === 'login') {
+        loginSection.style.display = 'block';
+        regSection.style.display = 'none';
+        tabLogin.style.background = 'white';
+        tabLogin.style.color = '#047857';
+        tabReg.style.background = 'transparent';
+        tabReg.style.color = '#64748b';
+    } else {
+        loginSection.style.display = 'none';
+        regSection.style.display = 'block';
+        tabReg.style.background = 'white';
+        tabReg.style.color = '#047857';
+        tabLogin.style.background = 'transparent';
+        tabLogin.style.color = '#64748b';
+    }
+}
+
+let generatedOtp = '123456';
+
+document.getElementById('btn-send-otp').addEventListener('click', async () => {
+    const phone = document.getElementById('login-phone').value.trim();
+    if (phone.length < 10) {
+        showToast('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: phone })
+        });
+        const data = await res.json();
+        if (data.success) {
+            generatedOtp = data.demo_otp || '123456';
+            document.getElementById('demo-otp-code').innerText = generatedOtp;
+            document.getElementById('otp-input-group').style.display = 'block';
+            document.getElementById('btn-verify-login').style.display = 'block';
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (e) {
+        showToast('Error sending OTP. Please try again.', 'error');
+    }
+});
+
+function copyDemoOtp() {
+    document.getElementById('login-otp').value = generatedOtp;
+    showToast('OTP auto-filled!', 'info');
+}
+
+document.getElementById('otp-phone-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('login-phone').value.trim();
+    const otp = document.getElementById('login-otp').value.trim();
+
+    if (!otp) {
+        showToast('Please enter the OTP received.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/verify-otp-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: phone, otp: otp })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => {
+                window.location.href = data.redirect || '/dashboard';
+            }, 500);
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (e) {
+        showToast('Authentication error.', 'error');
+    }
+});
+
+document.getElementById('register-farmer-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const state = document.getElementById('reg-state').value;
+    const district = document.getElementById('reg-district').value.trim();
+    const land = document.getElementById('reg-land').value;
+    const soil = document.getElementById('reg-soil').value;
+    const irrigation = document.getElementById('reg-irrigation').value;
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: name,
+                phone: phone,
+                state: state,
+                district: district,
+                land_acres: land,
+                soil_type: soil,
+                irrigation_type: irrigation
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => {
+                window.location.href = data.redirect || '/dashboard';
+            }, 500);
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (e) {
+        showToast('Registration failed.', 'error');
+    }
+});
+</script>
+{% endblock %}

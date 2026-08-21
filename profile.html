@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Profile & Land Details - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem; max-width: 780px;">
+    <div class="content-card" style="padding: 2.25rem;">
+        
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 1.25rem;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: #ecfdf5; border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                👨‍🌾
+            </div>
+            <div>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: #064e3b;" data-i18n="profile_title">Farmer Profile & Farm Settings</h2>
+                <p style="font-size: 0.88rem; color: #64748b;">Manage your personal identity, land coordinates, soil classification, and irrigation network.</p>
+            </div>
+        </div>
+
+        <form id="profile-edit-form">
+            <!-- Personal Info -->
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 1rem;">👤 Personal Information</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="prof-name" class="form-control" value="{{ farmer.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number (Registered)</label>
+                    <input type="tel" id="prof-phone" class="form-control" value="{{ farmer.phone }}" required maxlength="10">
+                </div>
+            </div>
+
+            <!-- Location & Geography -->
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-top: 1.5rem; margin-bottom: 1rem;">📍 Location & Geography</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">State</label>
+                    <select id="prof-state" class="form-control">
+                        <option value="Karnataka" {% if farmer.state == 'Karnataka' %}selected{% endif %}>Karnataka</option>
+                        <option value="Maharashtra" {% if farmer.state == 'Maharashtra' %}selected{% endif %}>Maharashtra</option>
+                        <option value="Andhra Pradesh" {% if farmer.state == 'Andhra Pradesh' %}selected{% endif %}>Andhra Pradesh</option>
+                        <option value="Tamil Nadu" {% if farmer.state == 'Tamil Nadu' %}selected{% endif %}>Tamil Nadu</option>
+                        <option value="Punjab" {% if farmer.state == 'Punjab' %}selected{% endif %}>Punjab</option>
+                        <option value="Uttar Pradesh" {% if farmer.state == 'Uttar Pradesh' %}selected{% endif %}>Uttar Pradesh</option>
+                        <option value="Madhya Pradesh" {% if farmer.state == 'Madhya Pradesh' %}selected{% endif %}>Madhya Pradesh</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">District</label>
+                    <input type="text" id="prof-district" class="form-control" value="{{ farmer.district }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Taluk / Village</label>
+                    <input type="text" id="prof-taluk" class="form-control" value="{{ farmer.taluk }}">
+                </div>
+            </div>
+
+            <!-- Land & Agricultural Details -->
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-top: 1.5rem; margin-bottom: 1rem;">🌱 Land & Agronomic Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Cultivable Land Size (Acres)</label>
+                    <input type="number" step="0.1" id="prof-land" class="form-control" value="{{ farmer.land_acres }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Primary Soil Type</label>
+                    <select id="prof-soil" class="form-control">
+                        <option value="Red Loam" {% if farmer.soil_type == 'Red Loam' %}selected{% endif %}>Red Loam</option>
+                        <option value="Black Cotton Soil" {% if farmer.soil_type == 'Black Cotton Soil' %}selected{% endif %}>Black Cotton Soil (Regur)</option>
+                        <option value="Alluvial Soil" {% if farmer.soil_type == 'Alluvial Soil' %}selected{% endif %}>Alluvial Soil</option>
+                        <option value="Sandy Loam" {% if farmer.soil_type == 'Sandy Loam' %}selected{% endif %}>Sandy Loam</option>
+                        <option value="Clayey Loam" {% if farmer.soil_type == 'Clayey Loam' %}selected{% endif %}>Clayey Loam</option>
+                        <option value="Laterite Soil" {% if farmer.soil_type == 'Laterite Soil' %}selected{% endif %}>Laterite Soil</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Primary Irrigation Type</label>
+                    <select id="prof-irrigation" class="form-control">
+                        <option value="Drip Irrigation" {% if farmer.irrigation_type == 'Drip Irrigation' %}selected{% endif %}>Drip Irrigation</option>
+                        <option value="Sprinkler Irrigation" {% if farmer.irrigation_type == 'Sprinkler Irrigation' %}selected{% endif %}>Sprinkler Irrigation</option>
+                        <option value="Borewell / Tube Well" {% if farmer.irrigation_type == 'Borewell / Tube Well' %}selected{% endif %}>Borewell / Tube Well</option>
+                        <option value="Canal Irrigation" {% if farmer.irrigation_type == 'Canal Irrigation' %}selected{% endif %}>Canal Irrigation</option>
+                        <option value="Rainfed (No Irrigation)" {% if farmer.irrigation_type == 'Rainfed (No Irrigation)' %}selected{% endif %}>Rainfed (No Irrigation)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Default Portal Language</label>
+                    <select id="prof-lang" class="form-control">
+                        <option value="en" {% if farmer.preferred_language == 'en' %}selected{% endif %}>English</option>
+                        <option value="kn" {% if farmer.preferred_language == 'kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
+                        <option value="hi" {% if farmer.preferred_language == 'hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary btn-lg" data-i18n="btn_save_profile">
+                    💾 Save Profile Changes
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('profile-edit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('prof-name').value.trim();
+    const phone = document.getElementById('prof-phone').value.trim();
+    const state = document.getElementById('prof-state').value;
+    const district = document.getElementById('prof-district').value.trim();
+    const taluk = document.getElementById('prof-taluk').value.trim();
+    const land = document.getElementById('prof-land').value;
+    const soil = document.getElementById('prof-soil').value;
+    const irrigation = document.getElementById('prof-irrigation').value;
+    const lang = document.getElementById('prof-lang').value;
+
+    try {
+        const res = await fetch('/api/profile/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: name,
+                phone: phone,
+                state: state,
+                district: district,
+                taluk: taluk,
+                land_acres: land,
+                soil_type: soil,
+                irrigation_type: irrigation,
+                preferred_language: lang
+            })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            applyLanguage(lang);
+            setTimeout(() => window.location.href = '/dashboard', 600);
+        } else {
+            showToast('Failed to update profile.', 'error');
+        }
+    } catch (err) {
+        showToast('Network error while saving profile.', 'error');
+    }
+});
+</script>
+{% endblock %}

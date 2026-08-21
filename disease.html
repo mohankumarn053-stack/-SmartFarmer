@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}AI Crop & Leaf Disease Detection - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem; max-width: 960px;">
+    
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <span class="badge-pill" style="margin-bottom: 0.5rem;">🌿 Computer Vision & Agronomy AI</span>
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #064e3b;" data-i18n="disease_title">AI Crop & Leaf Disease Diagnosis</h1>
+        <p style="color: #64748b; font-size: 1rem; max-width: 680px; margin: 0.5rem auto 0;" data-i18n="disease_sub">
+            Upload a photo of an infected leaf or choose sample diseased leaves to diagnose diseases and get instant organic & chemical cures.
+        </p>
+    </div>
+
+    <!-- Upload & Diagnostic Input Card -->
+    <div class="content-card" style="padding: 2rem; margin-bottom: 2rem;">
+        
+        <!-- Dropzone Box -->
+        <div class="upload-dropzone" id="disease-dropzone">
+            <div class="upload-icon">🍃</div>
+            <h3 style="font-size: 1.2rem; color: #064e3b; margin-bottom: 4px;" data-i18n="dropzone_prompt">Drag & Drop leaf photo here or click to browse</h3>
+            <p style="font-size: 0.85rem; color: #64748b;">Supports PNG, JPG, JPEG, WEBP (Tomato, Potato, Rice, Corn, Cotton, Chilli)</p>
+            <input type="file" id="leaf-file-input" accept="image/*" style="display: none;">
+            <input type="file" id="camera-file-input" accept="image/*" capture="environment" style="display: none;">
+        </div>
+
+        <!-- Image Preview Container -->
+        <div id="image-preview-container" style="display: none; text-align: center; margin: 1.5rem 0;">
+            <img id="leaf-preview-img" src="" alt="Selected leaf" style="max-height: 240px; border-radius: 12px; border: 2px solid #10b981; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <div style="margin-top: 10px; display: flex; justify-content: center; gap: 10px;">
+                <button class="btn btn-outline btn-sm" onclick="resetDiagnosis()">Change Photo</button>
+                <button class="btn btn-primary btn-sm" id="btn-run-diagnosis" data-i18n="btn_diagnose">🔍 Diagnose Plant Disease</button>
+            </div>
+        </div>
+
+        <!-- Action Row (Camera & Quick Samples) -->
+        <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <button class="btn btn-outline btn-sm" id="btn-open-camera" data-i18n="btn_use_camera">
+                📷 Take Photo with Camera
+            </button>
+            <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;" data-i18n="quick_sample_title">
+                Or test instantly with sample infected leaves:
+            </span>
+        </div>
+
+        <!-- Sample Leaf Pills -->
+        <div class="sample-pills-row">
+            <button class="sample-pill" data-sample="tomato_early_blight">🍅 Tomato Early Blight</button>
+            <button class="sample-pill" data-sample="tomato_late_blight">🍅 Tomato Late Blight</button>
+            <button class="sample-pill" data-sample="potato_early_blight">🥔 Potato Early Blight</button>
+            <button class="sample-pill" data-sample="rice_blast">🌾 Rice Blast (Eye Spots)</button>
+            <button class="sample-pill" data-sample="corn_common_rust">🌽 Corn Common Rust</button>
+            <button class="sample-pill" data-sample="cotton_leaf_curl">☁️ Cotton Leaf Curl Virus</button>
+        </div>
+
+        <!-- Loader -->
+        <div id="diagnosis-loader" style="display: none; justify-content: center; align-items: center; flex-direction: column; padding: 2.5rem 0;">
+            <div class="spinner spinner-green" style="width: 36px; height: 36px; border-width: 4px;"></div>
+            <p style="margin-top: 12px; font-weight: 700; color: #047857;">AI Engine is scanning leaf lesions & neural patterns...</p>
+        </div>
+
+    </div>
+
+    <!-- Diagnostic Result Card -->
+    <div id="diagnosis-result-card" class="diagnosis-card" style="display: none; margin-bottom: 3rem;">
+        <!-- Injected via disease.js -->
+    </div>
+
+    <!-- Detectable Diseases Reference Encyclopedia -->
+    <div class="content-card">
+        <div class="card-header-flex">
+            <h3>📚 SmartFarmer Disease Encyclopedia</h3>
+            <span class="badge-pill">6 Common Indian Crop Diseases</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Crop</th>
+                        <th>Disease Name (EN / KN / HI)</th>
+                        <th>Severity</th>
+                        <th>Primary Organic Remedy</th>
+                        <th>Recommended Fungicide</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in disease_list %}
+                    <tr>
+                        <td><strong>{{ d.crop_name }}</strong></td>
+                        <td>
+                            <strong>{{ d.disease_name_en }}</strong><br>
+                            <span style="font-size: 0.8rem; color: #64748b;">{{ d.disease_name_kn }} • {{ d.disease_name_hi }}</span>
+                        </td>
+                        <td>
+                            <span class="severity-tag severity-{{ d.severity.lower() }}">{{ d.severity }}</span>
+                        </td>
+                        <td style="font-size: 0.85rem; color: #065f46;">{{ d.organic_remedy_en[:80] }}...</td>
+                        <td style="font-size: 0.85rem; color: #1e40af;">{{ d.chemical_remedy_en[:80] }}...</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/disease.js') }}"></script>
+{% endblock %}

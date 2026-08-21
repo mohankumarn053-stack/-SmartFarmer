@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}APMC Mandi Rates & Best Selling Market Calculator - SmartFarmer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.25rem;">
+    
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: #064e3b;" data-i18n="market_title">💰 APMC Mandi Rates & Best Selling Market</h1>
+        <p style="color: #64748b; font-size: 1rem;" data-i18n="market_sub">
+            Compare real-time market prices across districts and calculate your maximum net profit after transport costs.
+        </p>
+    </div>
+
+    <!-- 💡 Best Market to Sell Calculator Widget -->
+    <div class="content-card" style="background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border: 2px solid #a7f3d0; margin-bottom: 2.5rem;">
+        <div class="card-header-flex">
+            <h3 style="color: #064e3b;" data-i18n="market_calculator_title">💡 Best Market to Sell Calculator (Max Net Profit Finder)</h3>
+            <span class="badge-pill" style="background:#047857; color:white; border:none;">Logistics & Net Margin AI</span>
+        </div>
+        
+        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 1.25rem;">
+            Enter your harvest quantity and transport rate. Our algorithm evaluates local & regional mandis, calculates transport mileage & APMC market fees, and identifies which market gives you the highest cash in hand.
+        </p>
+
+        <div class="form-row" style="align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Selected Crop</label>
+                <select id="calc-crop-select" class="form-control">
+                    {% for c in crop_names %}
+                    <option value="{{ c }}" {% if c == 'Tomato' %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Harvest Quantity (Quintals)</label>
+                <input type="number" id="calc-quantity-input" class="form-control" value="20" min="1" step="1">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Transport Rate (₹/km)</label>
+                <input type="number" id="calc-transport-rate" class="form-control" value="15" min="5" step="1">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <button type="button" id="btn-calc-best-market" class="btn btn-primary btn-lg" style="width: 100%;" data-i18n="btn_calculate_profit">
+                    🚀 Calculate Best Market
+                </button>
+            </div>
+        </div>
+
+        <!-- Best Market Results Box -->
+        <div id="best-market-results-box" style="display: none; margin-top: 1.5rem;"></div>
+    </div>
+
+    <!-- Live APMC Rates Board -->
+    <div class="content-card">
+        <div class="card-header-flex">
+            <h3>📊 Live APMC Mandi Board Across India</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <!-- Crop filter -->
+                <select id="market-crop-filter" class="form-control" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
+                    <option value="">All Crops</option>
+                    {% for c in crop_names %}
+                    <option value="{{ c }}">{{ c }}</option>
+                    {% endfor %}
+                </select>
+
+                <!-- State filter -->
+                <select id="market-state-filter" class="form-control" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
+                    <option value="">All States</option>
+                    {% for s in states %}
+                    <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="text" id="market-search-input" class="form-control" style="width: auto; padding: 6px 12px; font-size: 0.85rem;" placeholder="Search mandi or district...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="col_crop">Crop</th>
+                        <th data-i18n="col_variety">Variety</th>
+                        <th data-i18n="col_mandi">Mandi Name</th>
+                        <th data-i18n="col_district">District / State</th>
+                        <th data-i18n="col_modal_price">Modal Price</th>
+                        <th data-i18n="col_price_range">Price Range (Min - Max)</th>
+                        <th data-i18n="col_trend">Trend</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody id="market-rates-tbody">
+                    {% for r in all_rates %}
+                    <tr data-crop="{{ r.crop_name }}" data-state="{{ r.state }}" data-district="{{ r.district }}" data-mandi="{{ r.market_name }}">
+                        <td><strong>{{ r.crop_name }}</strong></td>
+                        <td>{{ r.variety }}</td>
+                        <td>{{ r.market_name }}</td>
+                        <td>{{ r.district }}, {{ r.state }}</td>
+                        <td class="price-tag">₹{{ r.modal_price }} / Qtl</td>
+                        <td style="color: #64748b;">₹{{ r.min_price }} - ₹{{ r.max_price }}</td>
+                        <td>
+                            <span class="{{ 'trend-up' if r.trend == 'up' else ('trend-down' if r.trend == 'down' else '') }}">
+                                {{ '▲ Rising' if r.trend == 'up' else ('▼ Dropping' if r.trend == 'down' else '● Stable') }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.82rem; color: #94a3b8;">{{ r.last_updated }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/market.js') }}"></script>
+{% endblock %}

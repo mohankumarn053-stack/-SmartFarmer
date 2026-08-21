@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - SmartFarmer{% endblock %}
+
+{% block content %}
+<!-- Dashboard Welcome Banner -->
+<div class="dashboard-header">
+    <div class="container dashboard-header-flex">
+        <div class="farmer-welcome">
+            <h2><span data-i18n="dash_welcome">Welcome back,</span> {{ farmer.name }} 🌾</h2>
+            <div class="farmer-meta-badges">
+                <span>📍 {{ farmer.district }}, {{ farmer.state }}</span>
+                <span>🌱 {{ farmer.soil_type }}</span>
+                <span>💧 {{ farmer.irrigation_type }}</span>
+                <span>🚜 {{ farmer.land_acres }} Acres</span>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('profile') }}" class="btn btn-accent btn-sm">
+                ⚙️ Edit Profile & Land
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Metric Stat Cards -->
+    <div class="stats-grid">
+        <!-- 1. Total Land -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#ecfdf5; color:#059669;">🏞️</div>
+            <div class="stat-content">
+                <div class="stat-label" data-i18n="stat_total_land">Total Land Size</div>
+                <div class="stat-value">{{ farmer.land_acres }} <span style="font-size: 0.9rem; font-weight: 500;">Acres</span></div>
+                <div class="stat-hint">{{ farmer.irrigation_type }}</div>
+            </div>
+        </div>
+
+        <!-- 2. Active Crops -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;">🌱</div>
+            <div class="stat-content">
+                <div class="stat-label" data-i18n="stat_active_crops_cnt">Active Crops</div>
+                <div class="stat-value">{{ my_crops|length }} <span style="font-size: 0.9rem; font-weight: 500;">Planted</span></div>
+                <div class="stat-hint"><a href="{{ url_for('crops') }}" style="color:#0284c7; text-decoration:underline;">+ Add Crop</a></div>
+            </div>
+        </div>
+
+        <!-- 3. Farm Weather -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7; color:#d97706;">☀️</div>
+            <div class="stat-content">
+                <div class="stat-label">Current Weather</div>
+                <div class="stat-value" id="weather-temp-val">27.5°C</div>
+                <div class="stat-hint" id="weather-loc-label">{{ farmer.district }}</div>
+            </div>
+        </div>
+
+        <!-- 4. Top Mandi Price -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f3e8ff; color:#9333ea;">💰</div>
+            <div class="stat-content">
+                <div class="stat-label">Tomato Rate (Kolar)</div>
+                <div class="stat-value">₹2,400 <span style="font-size: 0.85rem; font-weight: 500;">/Qtl</span></div>
+                <div class="stat-hint" style="color: #16a34a; font-weight: 700;">▲ 6.2% High Demand</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 2-Column Dashboard Grid -->
+    <div class="dashboard-grid">
+        
+        <!-- Left Column: Active Crops & Quick Actions -->
+        <div>
+            
+            <!-- Active Crops Tracker -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3 data-i18n="dash_active_crops">🌱 Active Crops Tracker</h3>
+                    <a href="{{ url_for('crops') }}" class="btn btn-primary btn-sm" data-i18n="btn_add_crop">+ Add Crop</a>
+                </div>
+
+                {% if my_crops %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="col_crop">Crop</th>
+                                <th data-i18n="col_variety">Variety</th>
+                                <th data-i18n="col_sowing">Sowing Date</th>
+                                <th data-i18n="col_stage">Stage</th>
+                                <th>Next Fertilizer</th>
+                                <th data-i18n="col_actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for crop in my_crops %}
+                            <tr>
+                                <td><strong>{{ crop.crop_name }}</strong></td>
+                                <td>{{ crop.variety or 'Standard' }}</td>
+                                <td>{{ crop.sowing_date }}</td>
+                                <td><span class="badge-pill" style="font-size:0.75rem; background:#ecfdf5; color:#065f46;">{{ crop.stage }}</span></td>
+                                <td><span style="color:#d97706; font-weight: 600;">📅 {{ crop.fertilizer_next_date or 'In 5 days' }}</span></td>
+                                <td>
+                                    <button class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 0.75rem;" onclick="removeCrop({{ crop.id }})">
+                                        🗑️
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 2rem; color: #64748b;">
+                    <p style="margin-bottom: 1rem;">You don't have any active crops registered yet.</p>
+                    <a href="{{ url_for('crops') }}" class="btn btn-primary btn-sm">+ Log Your First Crop</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Action Cards Grid -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3 data-i18n="dash_quick_actions">⚡ Quick Farming Actions</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                    <a href="{{ url_for('disease') }}" class="btn btn-outline" style="flex-direction: column; padding: 1.25rem; gap: 8px; text-align: center; border-color: #fca5a5;">
+                        <span style="font-size: 2rem;">🦠</span>
+                        <strong style="color: #991b1b;">Diagnose Leaf</strong>
+                        <span style="font-size: 0.75rem; color: #64748b;">AI Disease Detection</span>
+                    </a>
+
+                    <a href="{{ url_for('crop_recommendation') }}" class="btn btn-outline" style="flex-direction: column; padding: 1.25rem; gap: 8px; text-align: center; border-color: #c4b5fd;">
+                        <span style="font-size: 2rem;">🌾</span>
+                        <strong style="color: #6b21a8;">Crop Advisor</strong>
+                        <span style="font-size: 0.75rem; color: #64748b;">Soil NPK Matching</span>
+                    </a>
+
+                    <a href="{{ url_for('market') }}" class="btn btn-outline" style="flex-direction: column; padding: 1.25rem; gap: 8px; text-align: center; border-color: #fde68a;">
+                        <span style="font-size: 2rem;">💰</span>
+                        <strong style="color: #b45309;">Best Mandi</strong>
+                        <span style="font-size: 0.75rem; color: #64748b;">Profit Calculator</span>
+                    </a>
+
+                    <a href="{{ url_for('weather') }}" class="btn btn-outline" style="flex-direction: column; padding: 1.25rem; gap: 8px; text-align: center; border-color: #bae6fd;">
+                        <span style="font-size: 2rem;">🌦️</span>
+                        <strong style="color: #0369a1;">Weather Guide</strong>
+                        <span style="font-size: 0.75rem; color: #64748b;">7-Day Forecast</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- APMC Market Rates Ticker Preview -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3 data-i18n="dash_mandi_ticker">💰 Live APMC Mandi Rates</h3>
+                    <a href="{{ url_for('market') }}" class="btn btn-outline btn-sm">Full Mandi Board ➔</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Market Name</th>
+                                <th>Modal Price</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in market_preview %}
+                            <tr>
+                                <td><strong>{{ m.crop_name }}</strong></td>
+                                <td>{{ m.market_name }} ({{ m.district }})</td>
+                                <td class="price-tag">₹{{ m.modal_price }} / Qtl</td>
+                                <td>
+                                    <span class="{{ 'trend-up' if m.trend == 'up' else 'trend-down' }}">
+                                        {{ '▲ Rising' if m.trend == 'up' else '▼ Dropping' }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Weather Widget & Urgent Alerts -->
+        <div>
+            
+            <!-- Live Farm Weather Card -->
+            <div class="content-card" style="background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);">
+                <div class="card-header-flex">
+                    <h3 data-i18n="dash_weather_title">🌦️ Farm Weather</h3>
+                    <span class="badge-pill" style="font-size: 0.75rem;">Live</span>
+                </div>
+
+                <div style="text-align: center; padding: 1rem 0;">
+                    <div style="font-size: 3rem; margin-bottom: 0.25rem;">⛅</div>
+                    <div style="font-size: 2.2rem; font-weight: 800; color: #064e3b;" id="weather-temp-val-right">27.5°C</div>
+                    <div style="font-size: 0.88rem; color: #64748b;">Humidity: <strong id="weather-hum-val">68%</strong> • Wind: <strong id="weather-wind-val">12 km/h</strong></div>
+                </div>
+
+                <div id="weather-advisories-list" style="margin-top: 1rem;">
+                    <div class="alert-banner info">
+                        <div style="font-size: 1.4rem;">🌾</div>
+                        <div>
+                            <h4 style="font-weight: 700; margin-bottom: 2px;">Optimal Spraying Window</h4>
+                            <p style="font-size: 0.85rem;">Wind is calm. Ideal conditions for foliar bio-fertilizer application today.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('weather') }}" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem;">
+                    View 7-Day Forecast ➔
+                </a>
+            </div>
+
+            <!-- Urgent Farm Alerts & News -->
+            <div class="content-card">
+                <div class="card-header-flex">
+                    <h3 data-i18n="dash_recent_alerts">🚨 Urgent Advisories</h3>
+                    <a href="{{ url_for('updates') }}" class="btn btn-sm btn-outline">All Updates</a>
+                </div>
+
+                {% for alert in alerts %}
+                <div class="alert-banner {{ alert.severity.lower() }}">
+                    <div style="font-size: 1.3rem;">⚠️</div>
+                    <div>
+                        <h4 style="font-weight: 700; font-size: 0.92rem; margin-bottom: 2px;">{{ alert.title_en }}</h4>
+                        <p style="font-size: 0.82rem;">{{ alert.message_en }}</p>
+                        <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">📅 {{ alert.date }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- AI Farming Chatbot Promo Card -->
+            <div class="content-card" style="background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: white;">
+                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 0.75rem;">
+                    <span style="font-size: 2.2rem;">🤖</span>
+                    <div>
+                        <h4 style="font-size: 1.1rem; font-weight: 800;">SmartFarmer AI Assistant</h4>
+                        <p style="font-size: 0.82rem; color: #a7f3d0;">Speak or type in Kannada, Hindi, English</p>
+                    </div>
+                </div>
+                <p style="font-size: 0.85rem; line-height: 1.5; color: #e2e8f0; margin-bottom: 1rem;">
+                    Need help with pest dosage, seed germination, or soil fertilization? Tap below to start an interactive chat session.
+                </p>
+                <button class="btn btn-accent btn-sm" style="width: 100%;" onclick="document.getElementById('chatbot-fab').click()">
+                    💬 Open Assistant Now
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+<script>
+async function removeCrop(cropId) {
+    if (!confirm('Are you sure you want to remove this crop from your tracker?')) return;
+    try {
+        const res = await fetch(`/api/farmer/crops/delete/${cropId}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => window.location.reload(), 500);
+        }
+    } catch (e) {
+        showToast('Error removing crop.', 'error');
+    }
+}
+</script>
+{% endblock %}
